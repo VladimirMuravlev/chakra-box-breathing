@@ -1,1136 +1,616 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Чакры + квадратное дыхание</title>
-  <style>
-    :root {
-      --chakra: #7c4dff;
-      --chakra-glow: rgba(124, 77, 255, 0.24);
-      --text: #f5f5f7;
-      --muted: rgba(255, 255, 255, 0.72);
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Квадратное Дыхание - Чакральная Медитация</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
 
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      color: var(--text);
-      background: #101014;
-      min-height: 100vh;
-    }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
 
-    main {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 24px;
-    }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
 
-    h1 {
-      margin: 0 0 8px;
-      font-size: 28px;
-      line-height: 1.2;
-    }
+        .subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 30px;
+        }
 
-    .subtitle {
-      margin: 0 0 20px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
+        .timer {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 20px 0;
+            color: #667eea;
+        }
 
-    .panel {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 20px;
-    }
+        .breathing-box {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 40px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
-    .settings {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-    }
+        .breathing-circle {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.1));
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            transition: all 4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
 
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 14px;
-      color: var(--muted);
-    }
+        .breathing-circle.inhale {
+            transform: scale(1.5);
+            border-color: rgba(102, 126, 234, 0.8);
+            box-shadow: 0 0 60px rgba(102, 126, 234, 0.5);
+        }
 
-    input[type="number"],
-    select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(0, 0, 0, 0.25);
-      color: white;
-      outline: none;
-    }
+        .breathing-circle.hold {
+            transform: scale(1.5);
+            border-color: rgba(234, 102, 102, 0.6);
+            box-shadow: 0 0 40px rgba(234, 102, 102, 0.3);
+        }
 
-    input[type="range"] {
-      width: 100%;
-    }
+        .breathing-circle.exhale {
+            transform: scale(0.8);
+            border-color: rgba(102, 234, 126, 0.8);
+            box-shadow: 0 0 60px rgba(102, 234, 126, 0.5);
+        }
 
-    .checkbox {
-      flex-direction: row;
-      align-items: center;
-      gap: 8px;
-      min-height: 42px;
-    }
+        .phase-text {
+            position: absolute;
+            font-size: 2rem;
+            font-weight: 700;
+            z-index: 10;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.5s ease;
+        }
 
-    .stage {
-      text-align: center;
-    }
+        .chakra-dots {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
 
-    #chakraDots {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin: 18px 0 22px;
-    }
+        .chakra-dot {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+        }
 
-    .dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.18);
-      transition: all 0.5s ease;
-    }
+        .chakra-dot:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
 
-    #breathBox {
-      position: relative;
-      width: min(320px, 82vw);
-      height: min(320px, 82vw);
-      margin: 0 auto;
-      border: 2px solid var(--chakra);
-      border-radius: 22px;
-      box-shadow: 0 0 45px var(--chakra-glow);
-      transition: border-color 0.8s ease, box-shadow 0.8s ease;
-      background: rgba(255, 255, 255, 0.03);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      overflow: hidden;
-    }
+        .chakra-dot.active {
+            border-color: #fff;
+            background: rgba(102, 126, 234, 0.3);
+            transform: scale(1.1);
+        }
 
-    .side {
-      position: absolute;
-      background: var(--chakra);
-      opacity: 0.18;
-      transition: opacity 0.35s ease;
-    }
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
 
-    .top {
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 7px;
-      transform-origin: left center;
-    }
+        button {
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
 
-    .right {
-      top: 0;
-      right: 0;
-      width: 7px;
-      height: 100%;
-      transform-origin: center top;
-    }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
+        }
 
-    .bottom {
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 7px;
-      transform-origin: right center;
-    }
+        button:active {
+            transform: translateY(0);
+        }
 
-    .left {
-      top: 0;
-      left: 0;
-      width: 7px;
-      height: 100%;
-      transform-origin: center bottom;
-    }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
 
-    #phaseLabel {
-      font-size: 34px;
-      font-weight: 700;
-      margin-top: 10px;
-    }
+        .volume-control {
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
 
-    #countLabel {
-      font-size: 56px;
-      font-weight: 800;
-      opacity: 0.94;
-      line-height: 1;
-      margin-top: 4px;
-    }
+        .volume-control label {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
 
-    #chakraName {
-      margin-top: 18px;
-      font-size: 22px;
-      font-weight: 700;
-    }
+        input[type="range"] {
+            width: 200px;
+            height: 6px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
 
-    #chakraInfo {
-      margin-top: 6px;
-      color: var(--muted);
-      font-size: 14px;
-    }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.5);
+        }
 
-    .progress-wrap {
-      width: min(560px, 92vw);
-      height: 8px;
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 999px;
-      margin: 22px auto 10px;
-      overflow: hidden;
-    }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.5);
+        }
 
-    #progressBar {
-      width: 0%;
-      height: 100%;
-      background: var(--chakra);
-      transition: width 0.25s linear, background 0.8s ease;
-    }
+        .info-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
 
-    #timeLeft {
-      color: var(--muted);
-      font-size: 14px;
-      margin-bottom: 16px;
-    }
+        .info-panel h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
 
-    .buttons {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-    }
+        .info-panel p {
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.95rem;
+        }
 
-    button {
-      padding: 12px 22px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.09);
-      color: white;
-      font-size: 16px;
-      cursor: pointer;
-    }
+        .chakra-info {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            text-align: left;
+        }
 
-    button:hover {
-      background: rgba(255, 255, 255, 0.16);
-    }
+        .chakra-info strong {
+            color: #667eea;
+            font-size: 1.1rem;
+        }
 
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+        .chakra-info .frequency {
+            display: inline-block;
+            margin-left: 10px;
+            padding: 4px 12px;
+            background: rgba(102, 126, 234, 0.2);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #667eea;
+        }
 
-    #startBtn {
-      background: var(--chakra);
-      border-color: transparent;
-      color: white;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-      min-width: 140px;
-    }
+        .progress-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
 
-    .note {
-      margin-top: 18px;
-      color: var(--muted);
-      line-height: 1.55;
-      font-size: 14px;
-    }
+        .progress-ring circle {
+            transition: stroke-dashoffset 1s linear;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
 
-    details {
-      margin-top: 20px;
-      color: var(--muted);
-      line-height: 1.55;
-    }
+        .session-counter {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 20px 0;
+            font-size: 1.5rem;
+        }
 
-    summary {
-      cursor: pointer;
-      color: white;
-      font-weight: 600;
-    }
+        .session-dot {
+            opacity: 0.3;
+            transition: all 0.3s ease;
+        }
 
-    code {
-      color: #ffd98a;
-    }
+        .session-dot.completed {
+            opacity: 1;
+        }
 
-    @media (max-width: 640px) {
-      h1 { font-size: 23px; }
-      #phaseLabel { font-size: 26px; }
-      #countLabel { font-size: 42px; }
-    }
-  </style>
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .breathing-box {
+                width: 250px;
+                height: 250px;
+            }
+
+            .timer {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
 </head>
 <body>
-  <main>
-    <h1>Медитация: квадратное дыхание + чакры</h1>
-    <p class="subtitle">
-      Сессия последовательно проходит 7 чакр. Для каждой чакры — мягкий аккорд на основе частоты сольфеджио.
-      Фазы дыхания обозначены разными нотами из гаммы чакры. Используйте наушники для бинаурального эффекта.
-    </p>
-
-    <section class="panel">
-      <div class="settings">
-        <label>
-          Длительность фазы, сек
-          <input id="phaseDuration" type="number" min="2" max="10" step="1" value="4" />
-        </label>
-
-        <label>
-          Циклов на чакру
-          <input id="cycles" type="number" min="1" max="12" step="1" value="2" />
-        </label>
-
-        <label>
-          Система частот
-          <select id="tuning">
-            <option value="solfeggio">Сольфеджио</option>
-            <option value="classical">Классические ноты</option>
-          </select>
-        </label>
-
-        <label>
-          Тип гаммы
-          <select id="scaleType">
-            <option value="major">Мажорная</option>
-            <option value="minor">Минорная</option>
-            <option value="pentatonic">Пентатоника</option>
-          </select>
-        </label>
-
-        <label>
-          Бинауральный ритм
-          <select id="beatMode">
-            <option value="chakra">Индивидуально для чакр</option>
-            <option value="4">Delta 4 Гц</option>
-            <option value="6">Theta 6 Гц</option>
-            <option value="8">Alpha 8 Гц</option>
-            <option value="10">Alpha 10 Гц</option>
-          </select>
-        </label>
-
-        <label>
-          Громкость музыки и нот
-          <input id="musicVolume" type="range" min="0" max="100" value="42" />
-        </label>
-
-        <label>
-          Громкость бинаурального ритма
-          <input id="binauralVolume" type="range" min="0" max="100" value="22" />
-        </label>
-
-        <label class="checkbox">
-          <input id="phaseCues" type="checkbox" />
-          Мягкие сигналы фаз
-        </label>
-      </div>
-    </section>
-
-    <section class="panel stage">
-      <div id="chakraDots"></div>
-
-      <div id="breathBox">
-        <div class="side top" id="side0"></div>
-        <div class="side right" id="side1"></div>
-        <div class="side bottom" id="side2"></div>
-        <div class="side left" id="side3"></div>
-
-        <div id="phaseLabel">Нажмите «Начать»</div>
-        <div id="countLabel"></div>
-      </div>
-
-      <div id="chakraName">Готово к сессии</div>
-      <div id="chakraInfo"></div>
-
-      <div class="progress-wrap">
-        <div id="progressBar"></div>
-      </div>
-
-      <div id="timeLeft"></div>
-
-      <div class="buttons">
-        <button id="startBtn">Начать</button>
-        <button id="stopBtn" disabled>Стоп</button>
-      </div>
-
-      <p class="note">
-        Бинауральные ритмы могут субъективно помогать расслаблению, но не заменяют медицинскую помощь.
-        Не используйте во время вождения. Если появится головокружение или дискомфорт — остановитесь.
-      </p>
-    </section>
-
-    <details>
-      <summary>Как настроить под себя</summary>
-      <p>
-        В коде есть массив <code>CHAKRAS</code>. Там можно поменять названия, цвета, классические ноты,
-        частоты сольфеджио и индивидуальные бинауральные частоты.
-      </p>
-      <p>
-        По умолчанию: фаза 4 секунды, 2 цикла на чакру. Итого: 7 чакр × 2 цикла × 4 фазы × 4 секунды = 224 секунды,
-        примерно 3 минуты 44 секунды.
-      </p>
-    </details>
-  </main>
-
-  <script>
-    const CHAKRAS = [
-      {
-        name: "Муладхара",
-        subtitle: "Корневая чакра",
-        note: "D",
-        color: "#e53935",
-        classical: 293.66,
-        solfeggio: 285.00,
-        beat: 4.0
-      },
-      {
-        name: "Свадхистана",
-        subtitle: "Сакральная чакра",
-        note: "G",
-        color: "#fb8c00",
-        classical: 392.00,
-        solfeggio: 396.00,
-        beat: 5.0
-      },
-      {
-        name: "Манипура",
-        subtitle: "Солнечное сплетение",
-        note: "A♭",
-        color: "#fdd835",
-        classical: 415.30,
-        solfeggio: 417.00,
-        beat: 6.0
-      },
-      {
-        name: "Анахата",
-        subtitle: "Сердечная чакра",
-        note: "C",
-        color: "#43a047",
-        classical: 523.25,
-        solfeggio: 528.00,
-        beat: 7.0
-      },
-      {
-        name: "Вишудха",
-        subtitle: "Горловая чакра",
-        note: "E♭",
-        color: "#1e88e5",
-        classical: 622.25,
-        solfeggio: 639.00,
-        beat: 8.0
-      },
-      {
-        name: "Аджна",
-        subtitle: "Третий глаз",
-        note: "F♯",
-        color: "#3949ab",
-        classical: 739.99,
-        solfeggio: 741.00,
-        beat: 9.0
-      },
-      {
-        name: "Сахасрара",
-        subtitle: "Коронная чакра",
-        note: "A♭",
-        color: "#8e24aa",
-        classical: 830.61,
-        solfeggio: 852.00,
-        beat: 10.0
-      }
-    ];
-
-    const PHASE_NAMES = ["Вдох", "Задержка", "Выдох", "Задержка"];
-    
-    // Интервалы гамм (в полутонах от тоники)
-    const SCALES = {
-      major: [0, 2, 4, 5, 7, 9, 11, 12],      // Мажорная
-      minor: [0, 2, 3, 5, 7, 8, 10, 12],      // Минорная
-      pentatonic: [0, 2, 4, 7, 9, 12]          // Пентатоника
-    };
-    
-    // Ноты для каждой фазы дыхания (индексы в гамме)
-    const PHASE_NOTES = {
-      major: [1, 0, 4, 0],      // Вдох: 2я ступень, Задержка: тоника, Выдох: 5я ступень, Задержка: тоника
-      minor: [1, 0, 4, 0],
-      pentatonic: [1, 0, 3, 0]
-    };
-
-    let audio = null;
-    let session = null;
-    let currentPad = null;
-    let animFrame = null;
-
-    const $ = (id) => document.getElementById(id);
-
-    function buildDots() {
-      const wrap = $("chakraDots");
-      CHAKRAS.forEach((chakra, index) => {
-        const dot = document.createElement("span");
-        dot.className = "dot";
-        dot.title = chakra.name;
-        wrap.appendChild(dot);
-      });
-    }
-
-    function ensureAudio() {
-      if (audio) return;
-
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-
-      if (!AudioCtx) {
-        throw new Error("Web Audio API недоступен в этом браузере.");
-      }
-
-      const ctx = new AudioCtx();
-
-      const master = ctx.createGain();
-      master.gain.value = 0.82;
-      master.connect(ctx.destination);
-
-      const musicGain = ctx.createGain();
-      musicGain.gain.value = 0;
-      musicGain.connect(master);
-
-      const melodyGain = ctx.createGain();
-      melodyGain.gain.value = 0.65;
-      melodyGain.connect(musicGain);
-
-      const binauralGain = ctx.createGain();
-      binauralGain.gain.value = 0;
-      binauralGain.connect(master);
-
-      const merger = ctx.createChannelMerger(2);
-      merger.connect(binauralGain);
-
-      const leftOsc = ctx.createOscillator();
-      leftOsc.type = "sine";
-      leftOsc.frequency.value = 110;
-
-      const rightOsc = ctx.createOscillator();
-      rightOsc.type = "sine";
-      rightOsc.frequency.value = 116;
-
-      leftOsc.connect(merger, 0, 0);
-      rightOsc.connect(merger, 0, 1);
-
-      leftOsc.start();
-      rightOsc.start();
-
-      audio = {
-        ctx,
-        master,
-        musicGain,
-        melodyGain,
-        binauralGain,
-        leftOsc,
-        rightOsc
-      };
-    }
-
-    function applyVolumes() {
-      if (!audio) return;
-
-      const active = Boolean(session && session.running);
-      const now = audio.ctx.currentTime;
-
-      const music = active ? Number($("musicVolume").value) / 100 : 0;
-      const binaural = active ? (Number($("binauralVolume").value) / 100) * 0.55 : 0;
-
-      audio.musicGain.gain.setTargetAtTime(music, now, 0.05);
-      audio.binauralGain.gain.setTargetAtTime(binaural, now, 0.05);
-    }
-
-    function getChakraFreq(chakra) {
-      const tuning = $("tuning").value;
-      return tuning === "solfeggio" ? chakra.solfeggio : chakra.classical;
-    }
-
-    function getBeatFreq(chakra) {
-      const mode = $("beatMode").value;
-      if (mode === "chakra") return chakra.beat;
-      return parseFloat(mode);
-    }
-
-    function setBinaural(freq, beat) {
-      if (!audio) return;
-
-      let carrier = freq;
-
-      while (carrier > 330) carrier /= 2;
-      while (carrier < 80) carrier *= 2;
-
-      const now = audio.ctx.currentTime;
-
-      audio.leftOsc.frequency.setTargetAtTime(carrier, now, 0.25);
-      audio.rightOsc.frequency.setTargetAtTime(carrier + beat, now, 0.25);
-    }
-
-    function getScaleInterval(index) {
-      const scaleType = $("scaleType").value;
-      const scale = SCALES[scaleType];
-      return scale[index % scale.length] + Math.floor(index / scale.length) * 12;
-    }
-
-    function startPad(freq) {
-      stopPad(0.9);
-
-      if (!audio) return;
-
-      const ctx = audio.ctx;
-      const now = ctx.currentTime;
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0, now);
-      gain.connect(audio.musicGain);
-
-      // Мягкий аккорд: тоника + квинта + октава
-      const chordIntervals = [0, 7, 12]; // полутона
-      const oscs = [];
-
-      chordIntervals.forEach((interval, index) => {
-        const noteFreq = freq * Math.pow(2, interval / 12);
-        
-        // Используем мягкую синусоиду
-        const osc = ctx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.value = noteFreq;
-
-        const oscGain = ctx.createGain();
-        oscGain.gain.value = index === 0 ? 0.4 : 0.25; // Тоника громче
-
-        osc.connect(oscGain);
-        oscGain.connect(gain);
-        osc.start();
-
-        oscs.push(osc);
-      });
-
-      // Добавляем мягкое LFO для "живости"
-      const lfo = ctx.createOscillator();
-      lfo.frequency.value = 0.08;
-
-      const lfoGain = ctx.createGain();
-      lfoGain.gain.value = 0.8;
-
-      lfo.connect(lfoGain);
-
-      oscs.forEach((osc) => {
-        lfoGain.connect(osc.detune);
-      });
-
-      lfo.start();
-      oscs.push(lfo);
-
-      gain.gain.setTargetAtTime(1, now, 1.1);
-
-      currentPad = {
-        gain,
-        oscs,
-        extras: [lfoGain]
-      };
-    }
-
-    function stopPad(release = 1.2) {
-      if (!currentPad || !audio) return;
-
-      const pad = currentPad;
-      currentPad = null;
-
-      const now = audio.ctx.currentTime;
-
-      pad.gain.gain.cancelScheduledValues(now);
-      pad.gain.gain.setTargetAtTime(0, now, release / 4);
-
-      pad.oscs.forEach((osc) => {
-        try {
-          osc.stop(now + release + 0.5);
-        } catch (e) {}
-      });
-
-      window.setTimeout(() => {
-        try {
-          pad.gain.disconnect();
-        } catch (e) {}
-
-        pad.extras.forEach((node) => {
-          try {
-            node.disconnect();
-          } catch (e) {}
+    <div class="container">
+        <h1>Квадратное Дыхание</h1>
+        <p class="subtitle">Чакральная медитация для внутренней гармонии</p>
+
+        <div class="timer" id="timer">00:00</div>
+
+        <div class="breathing-box">
+            <div class="breathing-circle" id="breathingCircle"></div>
+            <svg class="progress-ring" width="280" height="280">
+                <circle
+                    cx="140"
+                    cy="140"
+                    r="130"
+                    stroke="rgba(255,255,255,0.1)"
+                    stroke-width="4"
+                    fill="transparent"
+                />
+                <circle
+                    id="progressCircle"
+                    cx="140"
+                    cy="140"
+                    r="130"
+                    stroke="url(#gradient)"
+                    stroke-width="4"
+                    fill="transparent"
+                    stroke-dasharray="816.8"
+                    stroke-dashoffset="816.8"
+                    stroke-linecap="round"
+                />
+                <defs>
+                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+            </svg>
+            <div class="phase-text" id="phaseText">Готов к началу</div>
+        </div>
+
+        <div class="chakra-dots" id="chakraDots"></div>
+
+        <div class="session-counter" id="sessionCounter"></div>
+
+        <div class="controls">
+            <button id="startBtn">Начать сессию</button>
+            <button id="stopBtn" disabled>Остановить</button>
+        </div>
+
+        <div class="volume-control">
+            <label for="volume">Громкость:</label>
+            <input type="range" id="volume" min="0" max="100" value="50">
+            <span id="volumeValue">50%</span>
+        </div>
+
+        <div class="info-panel">
+            <h3>Как это работает</h3>
+            <p>
+                Квадратное дыхание (4-4-4-4) — техника, которая успокаивает нервную систему и снижает тревожность.
+                Каждая фаза длится 4 секунды: вдох, задержка, выдох, задержка.
+            </p>
+            <p style="margin-top: 15px;">
+                Медитация проходит через 9 чакральных частот сольфеджио, каждая из которых резонирует с определённым энергетическим центром.
+            </p>
+            
+            <div id="chakraList"></div>
+
+            <div style="margin-top: 20px; padding: 15px; background: rgba(234, 102, 102, 0.1); border-radius: 12px;">
+                <p style="font-size: 0.9rem;">
+                    🎧 <strong>Рекомендация:</strong> Используйте наушники для полного погружения в звуковое пространство.
+                </p>
+                <p style="font-size: 0.85rem; margin-top: 8px; opacity: 0.7;">
+                    ⚠️ Чакральные частоты используются в рамках звуковой медитации и не являются медицинским инструментом.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chakras = [
+            { name: 'Муладхара', emoji: '🔴', frequency: 174, color: '#ff0000', description: 'Естественное обезболивающее. Чувство безопасности и любви.' },
+            { name: 'Свадхистана', emoji: '🟠', frequency: 285, color: '#ff8c00', description: 'Восстановление тканей и возвращение к первоначальному виду.' },
+            { name: 'Манипура', emoji: '🟡', frequency: 396, color: '#ffd700', description: 'Освобождение от чувства вины и страха.' },
+            { name: 'Анахата', emoji: '🟢', frequency: 417, color: '#00ff00', description: 'Отмена прошлых травм и внутренние изменения.' },
+            { name: 'Вишудха', emoji: '🔵', frequency: 528, color: '#00bfff', description: 'Частота чуда. Трансформация и ясность ума.' },
+            { name: 'Аджна', emoji: '🔷', frequency: 639, color: '#4169e1', description: 'Гармонизация отношений и раскрытие сердечного центра.' },
+            { name: 'Сахасрара', emoji: '💜', frequency: 741, color: '#8b00ff', description: 'Очищение от токсинов и расширение сознания.' },
+            { name: 'Космос', emoji: '⚪', frequency: 852, color: '#e6e6fa', description: 'Пробуждение интуиции и духовный порядок.' },
+            { name: 'Единство', emoji: '✨', frequency: 963, color: '#ffffff', description: 'Связь с потоком Света и ощущение единства.' }
+        ];
+
+        let audioContext = null;
+        let currentOscillators = [];
+        let isRunning = false;
+        let sessionStartTime = 0;
+        let timerInterval = null;
+        let currentChakraIndex = 0;
+        let sessionCount = 0;
+        let maxSessions = 8;
+
+        const chakraDots = document.getElementById('chakraDots');
+        const chakraList = document.getElementById('chakraList');
+
+        chakras.forEach((chakra, index) => {
+            const dot = document.createElement('div');
+            dot.className = 'chakra-dot';
+            dot.innerHTML = chakra.emoji;
+            dot.style.borderColor = chakra.color;
+            dot.onclick = () => selectChakra(index);
+            chakraDots.appendChild(dot);
+
+            const info = document.createElement('div');
+            info.className = 'chakra-info';
+            info.innerHTML = `
+                <strong>${chakra.name}</strong>
+                <span class="frequency">${chakra.frequency} Гц</span>
+                <p style="margin-top: 8px;">${chakra.description}</p>
+            `;
+            chakraList.appendChild(info);
         });
-      }, (release + 0.8) * 1000);
-    }
 
-    function playMelodyNote(freq, phaseIndex) {
-      if (!audio) return;
-
-      const ctx = audio.ctx;
-      const now = ctx.currentTime;
-
-      const scaleType = $("scaleType").value;
-      const noteIndex = PHASE_NOTES[scaleType][phaseIndex];
-      const interval = getScaleInterval(noteIndex);
-      const noteFreq = freq * Math.pow(2, interval / 12);
-
-      const hold = phaseIndex === 1 || phaseIndex === 3;
-      const peak = hold ? 0.04 : 0.08;
-      const duration = hold ? 1.0 : 2.2;
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(peak, now + 0.06);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      gain.connect(audio.melodyGain);
-
-      // Используем треугольную волну для более мягкого звука
-      const osc1 = ctx.createOscillator();
-      osc1.type = "triangle";
-      osc1.frequency.value = noteFreq;
-
-      const osc2 = ctx.createOscillator();
-      osc2.type = "sine";
-      osc2.frequency.value = noteFreq * 2;
-
-      const osc2Gain = ctx.createGain();
-      osc2Gain.gain.value = 0.12;
-
-      osc1.connect(gain);
-      osc2.connect(osc2Gain);
-      osc2Gain.connect(gain);
-
-      osc1.start(now);
-      osc2.start(now);
-
-      osc1.stop(now + duration + 0.1);
-      osc2.stop(now + duration + 0.1);
-
-      osc1.onended = () => {
-        try {
-          gain.disconnect();
-          osc2Gain.disconnect();
-        } catch (e) {}
-      };
-    }
-
-    function playPhaseCue(freq, phaseIndex) {
-      if (!audio || !$("phaseCues").checked) return;
-
-      const ctx = audio.ctx;
-      const now = ctx.currentTime;
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.025, now + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-      gain.connect(audio.musicGain);
-
-      const osc = ctx.createOscillator();
-      osc.type = "triangle";
-
-      let cueFreq = freq;
-
-      if (phaseIndex === 0) cueFreq = freq * 2;
-      if (phaseIndex === 2) cueFreq = freq * 1.5;
-
-      while (cueFreq > 1200) cueFreq /= 2;
-
-      osc.frequency.value = cueFreq;
-      osc.connect(gain);
-
-      osc.start(now);
-      osc.stop(now + 0.24);
-
-      osc.onended = () => {
-        try {
-          gain.disconnect();
-        } catch (e) {}
-      };
-    }
-
-    function onPhase(phaseIndex, chakraIndex) {
-      if (!session) return;
-
-      const chakra = CHAKRAS[chakraIndex];
-      const rootFreq = getChakraFreq(chakra);
-
-      playMelodyNote(rootFreq, phaseIndex);
-      playPhaseCue(rootFreq, phaseIndex);
-    }
-
-    function setChakra(index) {
-      const chakra = CHAKRAS[index];
-      const freq = getChakraFreq(chakra);
-      const beat = getBeatFreq(chakra);
-
-      startPad(freq);
-      setBinaural(freq, beat);
-      updateChakraUI(index);
-    }
-
-    function updateChakraUI(index) {
-      const chakra = CHAKRAS[index];
-      const freq = getChakraFreq(chakra);
-      const beat = getBeatFreq(chakra);
-      const tuning = $("tuning").value;
-      const scaleType = $("scaleType").value;
-
-      const scaleNames = {
-        major: "Мажорная гамма",
-        minor: "Минорная гамма",
-        pentatonic: "Пентатоника"
-      };
-
-      document.documentElement.style.setProperty("--chakra", chakra.color);
-      document.documentElement.style.setProperty("--chakra-glow", chakra.color + "44");
-
-      $("chakraName").textContent = `${chakra.name} — ${chakra.subtitle}`;
-      $("chakraInfo").textContent =
-        `${tuning === "solfeggio" ? "Частота сольфеджио" : "Нота " + chakra.note}: ` +
-        `${freq.toFixed(2)} Гц • ${scaleNames[scaleType]} • Бинауральный ритм: ${beat.toFixed(1)} Гц`;
-
-      document.querySelectorAll(".dot").forEach((dot, dotIndex) => {
-        if (dotIndex === index) {
-          dot.style.background = chakra.color;
-          dot.style.boxShadow = `0 0 14px ${chakra.color}`;
-          dot.classList.add("active");
-        } else {
-          dot.style.background = "";
-          dot.style.boxShadow = "";
-          dot.classList.remove("active");
-        }
-      });
-    }
-
-    function updateBreathUI(phaseIndex, phaseProgress, phaseElapsed, elapsed) {
-      $("phaseLabel").textContent = PHASE_NAMES[phaseIndex];
-
-      const remaining = Math.max(
-        1,
-        Math.ceil((session.phaseMs - phaseElapsed) / 1000)
-      );
-
-      $("countLabel").textContent = remaining;
-
-      const sides = [
-        $("side0"),
-        $("side1"),
-        $("side2"),
-        $("side3")
-      ];
-
-      sides.forEach((side, index) => {
-        const horizontal = index === 0 || index === 2;
-
-        if (index === phaseIndex) {
-          side.style.opacity = "0.95";
-          side.style.transform = horizontal
-            ? `scaleX(${phaseProgress})`
-            : `scaleY(${phaseProgress})`;
-        } else {
-          side.style.opacity = "0.18";
-          side.style.transform = horizontal ? "scaleX(0)" : "scaleY(0)";
-        }
-      });
-
-      $("progressBar").style.width = `${(elapsed / session.totalMs) * 100}%`;
-
-      const totalRemaining = Math.max(
-        0,
-        Math.ceil((session.totalMs - elapsed) / 1000)
-      );
-
-      const minutes = Math.floor(totalRemaining / 60);
-      const seconds = String(totalRemaining % 60).padStart(2, "0");
-
-      $("timeLeft").textContent = `Осталось: ${minutes}:${seconds}`;
-    }
-
-    function resetUI(done = false) {
-      document.documentElement.style.setProperty("--chakra", "#7c4dff");
-      document.documentElement.style.setProperty("--chakra-glow", "rgba(124,77,255,.24)");
-
-      $("phaseLabel").textContent = done ? "Сессия завершена" : "Нажмите «Начать»";
-      $("countLabel").textContent = "";
-
-      $("chakraName").textContent = done ? "Все 7 чакр пройдены" : "Готово к сессии";
-      $("chakraInfo").textContent = done ? "Можно начать новую сессию" : "";
-
-      $("progressBar").style.width = "0%";
-      $("timeLeft").textContent = "";
-
-      document.querySelectorAll(".dot").forEach((dot) => {
-        dot.style.background = "";
-        dot.style.boxShadow = "";
-        dot.classList.remove("active");
-      });
-
-      [
-        ["side0", "scaleX(0)"],
-        ["side1", "scaleY(0)"],
-        ["side2", "scaleX(0)"],
-        ["side3", "scaleY(0)"]
-      ].forEach(([id, transform]) => {
-        const el = $(id);
-        el.style.opacity = "0.18";
-        el.style.transform = transform;
-      });
-    }
-
-    function updateButtons() {
-      const startBtn = $("startBtn");
-      const stopBtn = $("stopBtn");
-
-      if (session && session.running) {
-        startBtn.textContent = session.paused ? "Продолжить" : "Пауза";
-        stopBtn.disabled = false;
-      } else {
-        startBtn.textContent = "Начать";
-        stopBtn.disabled = true;
-      }
-    }
-
-    function setSettingsDisabled(disabled) {
-      [
-        "phaseDuration",
-        "cycles",
-        "tuning",
-        "scaleType",
-        "beatMode",
-        "phaseCues"
-      ].forEach((id) => {
-        $(id).disabled = disabled;
-      });
-    }
-
-    function scheduleIdleSuspend() {
-      if (!audio) return;
-
-      window.setTimeout(() => {
-        if ((!session || !session.running) && audio.ctx.state === "running") {
-          audio.ctx.suspend().catch(() => {});
-        }
-      }, 3000);
-    }
-
-    function startSession() {
-      try {
-        ensureAudio();
-      } catch (err) {
-        console.error(err);
-        alert("Не удалось запустить аудио. Попробуйте другой браузер или проверьте настройки звука.");
-        return;
-      }
-
-      if (!audio) return;
-
-      audio.ctx.resume().catch(() => {});
-
-      stopPad(0.08);
-
-      const phaseSeconds = Number($("phaseDuration").value) || 4;
-      const cycles = Number($("cycles").value) || 2;
-
-      const phaseMs = Math.round(Math.min(10, Math.max(2, phaseSeconds)) * 1000);
-      const cyclesPerChakra = Math.round(Math.min(12, Math.max(1, cycles)));
-
-      const plan = [];
-      let start = 0;
-
-      CHAKRAS.forEach((chakra, index) => {
-        const duration = cyclesPerChakra * 4 * phaseMs;
-        plan.push({ index, start, duration });
-        start += duration;
-      });
-
-      session = {
-        running: true,
-        paused: false,
-        startTime: performance.now(),
-        pausedTotalMs: 0,
-        pauseStart: null,
-        phaseMs,
-        plan,
-        totalMs: start,
-        currentChakra: -1,
-        currentPhase: -1
-      };
-
-      applyVolumes();
-      setSettingsDisabled(true);
-      resetUI(false);
-      updateButtons();
-
-      if (animFrame) cancelAnimationFrame(animFrame);
-      animFrame = requestAnimationFrame(render);
-    }
-
-    function pauseSession() {
-      if (!session || !session.running || session.paused) return;
-
-      session.paused = true;
-      session.pauseStart = performance.now();
-
-      if (audio) audio.ctx.suspend().catch(() => {});
-
-      updateButtons();
-    }
-
-    function resumeSession() {
-      if (!session || !session.running || !session.paused) return;
-
-      session.pausedTotalMs += performance.now() - session.pauseStart;
-      session.pauseStart = null;
-      session.paused = false;
-
-      if (audio) audio.ctx.resume().catch(() => {});
-
-      updateButtons();
-    }
-
-    function stopSession() {
-      if (!session) return;
-
-      session.running = false;
-      session.paused = false;
-
-      stopPad(0.4);
-
-      if (audio) {
-        if (audio.ctx.state === "suspended") {
-          audio.ctx.resume().catch(() => {});
+        const sessionCounter = document.getElementById('sessionCounter');
+        for (let i = 0; i < maxSessions; i++) {
+            const dot = document.createElement('span');
+            dot.className = 'session-dot';
+            dot.innerHTML = '🌸';
+            sessionCounter.appendChild(dot);
         }
 
-        const now = audio.ctx.currentTime;
-        audio.binauralGain.gain.cancelScheduledValues(now);
-        audio.binauralGain.gain.setTargetAtTime(0, now, 0.12);
-      }
-
-      if (animFrame) {
-        cancelAnimationFrame(animFrame);
-        animFrame = null;
-      }
-
-      resetUI(false);
-      setSettingsDisabled(false);
-      updateButtons();
-      scheduleIdleSuspend();
-    }
-
-    function endSession() {
-      if (!session) return;
-
-      session.running = false;
-      session.paused = false;
-
-      stopPad(2.0);
-
-      if (audio) {
-        const now = audio.ctx.currentTime;
-        audio.binauralGain.gain.cancelScheduledValues(now);
-        audio.binauralGain.gain.setTargetAtTime(0, now, 1.2);
-      }
-
-      playCompletionChime();
-
-      if (animFrame) {
-        cancelAnimationFrame(animFrame);
-        animFrame = null;
-      }
-
-      resetUI(true);
-      setSettingsDisabled(false);
-      updateButtons();
-      scheduleIdleSuspend();
-    }
-
-    function playCompletionChime() {
-      if (!audio) return;
-
-      const base = 261.63;
-
-      [0, 4, 7, 12].forEach((interval, index) => {
-        window.setTimeout(() => {
-          const freq = base * Math.pow(2, interval / 12);
-          playMelodyNote(freq, 0);
-        }, index * 190);
-      });
-    }
-
-    function render() {
-      if (!session || !session.running) return;
-
-      if (session.paused) {
-        animFrame = requestAnimationFrame(render);
-        return;
-      }
-
-      const elapsed = performance.now() - session.startTime - session.pausedTotalMs;
-
-      if (elapsed >= session.totalMs) {
-        endSession();
-        return;
-      }
-
-      let segmentIndex = session.plan.findIndex(
-        (segment) => elapsed >= segment.start && elapsed < segment.start + segment.duration
-      );
-
-      if (segmentIndex === -1) segmentIndex = session.plan.length - 1;
-
-      if (segmentIndex !== session.currentChakra) {
-        session.currentChakra = segmentIndex;
-        session.currentPhase = -1;
-        setChakra(segmentIndex);
-      }
-
-      const segment = session.plan[segmentIndex];
-      const timeInSegment = elapsed - segment.start;
-
-      const phaseIndex = Math.floor(timeInSegment / session.phaseMs) % 4;
-      const phaseElapsed = timeInSegment % session.phaseMs;
-
-      if (phaseIndex !== session.currentPhase) {
-        session.currentPhase = phaseIndex;
-        onPhase(phaseIndex, segmentIndex);
-      }
-
-      updateBreathUI(
-        phaseIndex,
-        phaseElapsed / session.phaseMs,
-        phaseElapsed,
-        elapsed
-      );
-
-      animFrame = requestAnimationFrame(render);
-    }
-
-    buildDots();
-    resetUI(false);
-    updateButtons();
-
-    $("startBtn").addEventListener("click", () => {
-      if (session && session.running) {
-        if (session.paused) {
-          resumeSession();
-        } else {
-          pauseSession();
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
         }
-      } else {
-        startSession();
-      }
-    });
 
-    $("stopBtn").addEventListener("click", stopSession);
-    $("musicVolume").addEventListener("input", applyVolumes);
-    $("binauralVolume").addEventListener("input", applyVolumes);
-  </script>
+        function playChakraFrequency(frequency, duration = 4000) {
+            if (!audioContext) return;
+
+            const volume = document.getElementById('volume').value / 100;
+            const gainNode = audioContext.createGain();
+            gainNode.connect(audioContext.destination);
+            
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(volume * 0.15, audioContext.currentTime + 0.5);
+            gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + duration / 1000);
+
+            const osc1 = audioContext.createOscillator();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            osc1.connect(gainNode);
+            osc1.start();
+            osc1.stop(audioContext.currentTime + duration / 1000);
+
+            const osc2 = audioContext.createOscillator();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(frequency * 1.5, audioContext.currentTime);
+            const gain2 = audioContext.createGain();
+            gain2.gain.setValueAtTime(0, audioContext.currentTime);
+            gain2.gain.linearRampToValueAtTime(volume * 0.05, audioContext.currentTime + 0.5);
+            gain2.gain.linearRampToValueAtTime(0, audioContext.currentTime + duration / 1000);
+            osc2.connect(gain2);
+            gain2.connect(audioContext.destination);
+            osc2.start();
+            osc2.stop(audioContext.currentTime + duration / 1000);
+
+            currentOscillators.push(osc1, osc2);
+        }
+
+        function stopAllOscillators() {
+            currentOscillators.forEach(osc => {
+                try {
+                    osc.stop();
+                } catch (e) {}
+            });
+            currentOscillators = [];
+        }
+
+        function selectChakra(index) {
+            if (isRunning) return;
+            currentChakraIndex = index;
+            updateChakraDots();
+            initAudio();
+            playChakraFrequency(chakras[index].frequency, 2000);
+        }
+
+        function updateChakraDots() {
+            const dots = document.querySelectorAll('.chakra-dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentChakraIndex);
+            });
+        }
+
+        function updateTimer() {
+            const elapsed = Math.floor((Date.now() - sessionStartTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('timer').textContent = 
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        async function breathingCycle() {
+            const phases = [
+                { name: 'Вдох', duration: 4000, class: 'inhale' },
+                { name: 'Задержка', duration: 4000, class: 'hold' },
+                { name: 'Выдох', duration: 4000, class: 'exhale' },
+                { name: 'Задержка', duration: 4000, class: 'hold' }
+            ];
+
+            for (let phase of phases) {
+                if (!isRunning) break;
+
+                const phaseText = document.getElementById('phaseText');
+                const circle = document.getElementById('breathingCircle');
+                const progressCircle = document.getElementById('progressCircle');
+
+                phaseText.textContent = phase.name;
+                circle.className = 'breathing-circle ' + phase.class;
+
+                const circumference = 2 * Math.PI * 130;
+                const startTime = Date.now();
+                
+                const progressInterval = setInterval(() => {
+                    if (!isRunning) {
+                        clearInterval(progressInterval);
+                        return;
+                    }
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / phase.duration, 1);
+                    const offset = circumference - (progress * circumference);
+                    progressCircle.style.strokeDashoffset = offset;
+                }, 50);
+
+                if (phase.name === 'Вдох' || phase.name === 'Выдох') {
+                    playChakraFrequency(chakras[currentChakraIndex].frequency, phase.duration);
+                }
+
+                await new Promise(resolve => {
+                    const checkInterval = setInterval(() => {
+                        if (!isRunning || Date.now() - startTime >= phase.duration) {
+                            clearInterval(checkInterval);
+                            clearInterval(progressInterval);
+                            resolve();
+                        }
+                    }, 100);
+                });
+            }
+
+            if (isRunning) {
+                currentChakraIndex = (currentChakraIndex + 1) % chakras.length;
+                updateChakraDots();
+                
+                if (currentChakraIndex === 0) {
+                    sessionCount++;
+                    updateSessionCounter();
+                }
+                
+                await breathingCycle();
+            }
+        }
+
+        function updateSessionCounter() {
+            const dots = document.querySelectorAll('.session-dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('completed', index < sessionCount);
+            });
+        }
+
+        document.getElementById('startBtn').onclick = async () => {
+            initAudio();
+            isRunning = true;
+            sessionStartTime = Date.now();
+            
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+            
+            timerInterval = setInterval(updateTimer, 1000);
+            updateTimer();
+            
+            await breathingCycle();
+        };
+
+        document.getElementById('stopBtn').onclick = () => {
+            isRunning = false;
+            clearInterval(timerInterval);
+            stopAllOscillators();
+            
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            
+            const circle = document.getElementById('breathingCircle');
+            circle.className = 'breathing-circle';
+            document.getElementById('phaseText').textContent = 'Готов к началу';
+            document.getElementById('progressCircle').style.strokeDashoffset = 816.8;
+        };
+
+        document.getElementById('volume').oninput = (e) => {
+            document.getElementById('volumeValue').textContent = e.target.value + '%';
+        };
+
+        updateChakraDots();
+    </script>
 </body>
 </html>

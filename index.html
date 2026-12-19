@@ -274,8 +274,8 @@
   <main>
     <h1>Медитация: квадратное дыхание + чакры</h1>
     <p class="subtitle">
-      Сессия последовательно проходит 7 чакр. Для каждой чакры — своя частота сольфеджио и мягкий бинауральный ритм на фоне.
-      Используйте наушники, чтобы бинауральный эффект был слышен.
+      Сессия последовательно проходит 7 чакр. Для каждой чакры — мягкий аккорд на основе частоты сольфеджио.
+      Фазы дыхания обозначены разными нотами из гаммы чакры. Используйте наушники для бинаурального эффекта.
     </p>
 
     <section class="panel">
@@ -295,6 +295,15 @@
           <select id="tuning">
             <option value="solfeggio">Сольфеджио</option>
             <option value="classical">Классические ноты</option>
+          </select>
+        </label>
+
+        <label>
+          Тип гаммы
+          <select id="scaleType">
+            <option value="major">Мажорная</option>
+            <option value="minor">Минорная</option>
+            <option value="pentatonic">Пентатоника</option>
           </select>
         </label>
 
@@ -440,7 +449,20 @@
     ];
 
     const PHASE_NAMES = ["Вдох", "Задержка", "Выдох", "Задержка"];
-    const MELODY_INTERVALS = [0, 2, 4, 7, 9, 12, 9, 7];
+    
+    // Интервалы гамм (в полутонах от тоники)
+    const SCALES = {
+      major: [0, 2, 4, 5, 7, 9, 11, 12],      // Мажорная
+      minor: [0, 2, 3, 5, 7, 8, 10, 12],      // Минорная
+      pentatonic: [0, 2, 4, 7, 9, 12]          // Пентатоника
+    };
+    
+    // Ноты для каждой фазы дыхания (индексы в гамме)
+    const PHASE_NOTES = {
+      major: [1, 0, 4, 0],      // Вдох: 2я ступень, Задержка: тоника, Выдох: 5я ступень, Задержка: тоника
+      minor: [1, 0, 4, 0],
+      pentatonic: [1, 0, 3, 0]
+    };
 
     let audio = null;
     let session = null;
@@ -552,6 +574,12 @@
       audio.rightOsc.frequency.setTargetAtTime(carrier + beat, now, 0.25);
     }
 
+    function getScaleInterval(index) {
+      const scaleType = $("scaleType").value;
+      const scale = SCALES[scaleType];
+      return scale[index % scale.length] + Math.floor(index / scale.length) * 12;
+    }
+
     function startPad(freq) {
       stopPad(0.9);
 
@@ -564,24 +592,20 @@
       gain.gain.setValueAtTime(0, now);
       gain.connect(audio.musicGain);
 
-      const brightness = freq > 650 ? 0.45 : 1;
-
-      const partials = [
-        { ratio: 1, level: 0.52 },
-        { ratio: 1.5, level: 0.16 * brightness },
-        { ratio: 2, level: 0.09 * brightness },
-        { ratio: 3, level: 0.025 * brightness }
-      ];
-
+      // Мягкий аккорд: тоника + квинта + октава
+      const chordIntervals = [0, 7, 12]; // полутона
       const oscs = [];
 
-      partials.forEach((partial) => {
+      chordIntervals.forEach((interval, index) => {
+        const noteFreq = freq * Math.pow(2, interval / 12);
+        
+        // Используем мягкую синусоиду
         const osc = ctx.createOscillator();
         osc.type = "sine";
-        osc.frequency.value = freq * partial.ratio;
+        osc.frequency.value = noteFreq;
 
         const oscGain = ctx.createGain();
-        oscGain.gain.value = partial.level;
+        oscGain.gain.value = index === 0 ? 0.4 : 0.25; // Тоника громче
 
         osc.connect(oscGain);
         oscGain.connect(gain);
@@ -590,11 +614,12 @@
         oscs.push(osc);
       });
 
+      // Добавляем мягкое LFO для "живости"
       const lfo = ctx.createOscillator();
-      lfo.frequency.value = 0.12;
+      lfo.frequency.value = 0.08;
 
       const lfoGain = ctx.createGain();
-      lfoGain.gain.value = 1.2;
+      lfoGain.gain.value = 0.8;
 
       lfo.connect(lfoGain);
 
@@ -650,26 +675,32 @@
       const ctx = audio.ctx;
       const now = ctx.currentTime;
 
+      const scaleType = $("scaleType").value;
+      const noteIndex = PHASE_NOTES[scaleType][phaseIndex];
+      const interval = getScaleInterval(noteIndex);
+      const noteFreq = freq * Math.pow(2, interval / 12);
+
       const hold = phaseIndex === 1 || phaseIndex === 3;
-      const peak = hold ? 0.05 : 0.10;
-      const duration = hold ? 1.2 : 2.4;
+      const peak = hold ? 0.04 : 0.08;
+      const duration = hold ? 1.0 : 2.2;
 
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(peak, now + 0.045);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.06);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       gain.connect(audio.melodyGain);
 
+      // Используем треугольную волну для более мягкого звука
       const osc1 = ctx.createOscillator();
-      osc1.type = "sine";
-      osc1.frequency.value = freq;
+      osc1.type = "triangle";
+      osc1.frequency.value = noteFreq;
 
       const osc2 = ctx.createOscillator();
       osc2.type = "sine";
-      osc2.frequency.value = freq * 2;
+      osc2.frequency.value = noteFreq * 2;
 
       const osc2Gain = ctx.createGain();
-      osc2Gain.gain.value = 0.18;
+      osc2Gain.gain.value = 0.12;
 
       osc1.connect(gain);
       osc2.connect(osc2Gain);
@@ -697,8 +728,8 @@
 
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.03, now + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+      gain.gain.linearRampToValueAtTime(0.025, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
       gain.connect(audio.musicGain);
 
       const osc = ctx.createOscillator();
@@ -715,7 +746,7 @@
       osc.connect(gain);
 
       osc.start(now);
-      osc.stop(now + 0.28);
+      osc.stop(now + 0.24);
 
       osc.onended = () => {
         try {
@@ -730,15 +761,8 @@
       const chakra = CHAKRAS[chakraIndex];
       const rootFreq = getChakraFreq(chakra);
 
-      const interval = MELODY_INTERVALS[session.noteStep % MELODY_INTERVALS.length];
-      let noteFreq = rootFreq * Math.pow(2, interval / 12);
-
-      while (noteFreq > 1000) noteFreq /= 2;
-
-      playMelodyNote(noteFreq, phaseIndex);
+      playMelodyNote(rootFreq, phaseIndex);
       playPhaseCue(rootFreq, phaseIndex);
-
-      session.noteStep++;
     }
 
     function setChakra(index) {
@@ -756,6 +780,13 @@
       const freq = getChakraFreq(chakra);
       const beat = getBeatFreq(chakra);
       const tuning = $("tuning").value;
+      const scaleType = $("scaleType").value;
+
+      const scaleNames = {
+        major: "Мажорная гамма",
+        minor: "Минорная гамма",
+        pentatonic: "Пентатоника"
+      };
 
       document.documentElement.style.setProperty("--chakra", chakra.color);
       document.documentElement.style.setProperty("--chakra-glow", chakra.color + "44");
@@ -763,7 +794,7 @@
       $("chakraName").textContent = `${chakra.name} — ${chakra.subtitle}`;
       $("chakraInfo").textContent =
         `${tuning === "solfeggio" ? "Частота сольфеджио" : "Нота " + chakra.note}: ` +
-        `${freq.toFixed(2)} Гц • Бинауральный ритм: ${beat.toFixed(1)} Гц`;
+        `${freq.toFixed(2)} Гц • ${scaleNames[scaleType]} • Бинауральный ритм: ${beat.toFixed(1)} Гц`;
 
       document.querySelectorAll(".dot").forEach((dot, dotIndex) => {
         if (dotIndex === index) {
@@ -871,6 +902,7 @@
         "phaseDuration",
         "cycles",
         "tuning",
+        "scaleType",
         "beatMode",
         "phaseCues"
       ].forEach((id) => {
@@ -928,8 +960,7 @@
         plan,
         totalMs: start,
         currentChakra: -1,
-        currentPhase: -1,
-        noteStep: 0
+        currentPhase: -1
       };
 
       applyVolumes();
@@ -1027,7 +1058,8 @@
 
       [0, 4, 7, 12].forEach((interval, index) => {
         window.setTimeout(() => {
-          playMelodyNote(base * Math.pow(2, interval / 12), 0);
+          const freq = base * Math.pow(2, interval / 12);
+          playMelodyNote(freq, 0);
         }, index * 190);
       });
     }
@@ -1056,7 +1088,6 @@
       if (segmentIndex !== session.currentChakra) {
         session.currentChakra = segmentIndex;
         session.currentPhase = -1;
-        session.noteStep = 0;
         setChakra(segmentIndex);
       }
 

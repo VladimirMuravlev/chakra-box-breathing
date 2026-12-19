@@ -463,6 +463,11 @@
       if (audio) return;
 
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioCtx) {
+        throw new Error("Web Audio API недоступен в этом браузере.");
+      }
+
       const ctx = new AudioCtx();
 
       const master = ctx.createGain();
@@ -482,8 +487,6 @@
       binauralGain.connect(master);
 
       const merger = ctx.createChannelMerger(2);
-      merger.channelCount = 2;
-      merger.channelCountMode = "explicit";
       merger.connect(binauralGain);
 
       const leftOsc = ctx.createOscillator();
@@ -886,7 +889,16 @@
     }
 
     function startSession() {
-      ensureAudio();
+      try {
+        ensureAudio();
+      } catch (err) {
+        console.error(err);
+        alert("Не удалось запустить аудио. Попробуйте другой браузер или проверьте настройки звука.");
+        return;
+      }
+
+      if (!audio) return;
+
       audio.ctx.resume().catch(() => {});
 
       stopPad(0.08);
